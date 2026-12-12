@@ -1,69 +1,121 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+/* Page shell: loader, sticky navigation, and section composition.
+   Each section lives in its own file under app/sections/. */
+
+import { useEffect, useState } from "react";
+import { displayFont, bodyFont } from "./fonts";
+import { CSS } from "./landing/styles";
+import { LOGO } from "./data";
+import { Logo } from "./components/ui";
+import { Nav } from "./components/Nav";
+import { Hero } from "./sections/Hero";
+import { Trust } from "./sections/Trust";
+import { Fleet } from "./sections/Fleet";
+import { Promo } from "./sections/Promo";
+import { Rates } from "./sections/Rates";
+import { Requirements } from "./sections/Requirements";
+import { Why } from "./sections/Why";
+import { How } from "./sections/How";
+import { About } from "./sections/About";
+import { Testimonials } from "./sections/Testimonials";
+import { TikToks } from "./sections/TikToks";
+import { PastCustomers } from "./sections/PastCustomers";
+import { Faqs } from "./sections/Faqs";
+import { Contact } from "./sections/Contact";
+import { Footer } from "./sections/Footer";
+
+export default function Page() {
+  const [js, setJs] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [gone, setGone] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    setJs(true);
+  }, []);
+
+  // favicon from LOGO.url (layout.tsx is not editable)
+  useEffect(() => {
+    if (!LOGO.url || document.getElementById("cr-favicon")) return;
+    const link = document.createElement("link");
+    link.id = "cr-favicon";
+    link.rel = "icon";
+    link.href = LOGO.url;
+    document.head.appendChild(link);
+  }, []);
+
+  // loader: min ~1.2s, max ~3s, then fade out and remove
+  useEffect(() => {
+    let minDone = false;
+    let pageReady = false;
+    let closed = false;
+    let removeTimer = 0;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      setLeaving(true);
+      removeTimer = window.setTimeout(() => setGone(true), 320);
+    };
+    const check = () => {
+      if (minDone && pageReady) close();
+    };
+    const minTimer = window.setTimeout(() => {
+      minDone = true;
+      check();
+    }, 1200);
+    const maxTimer = window.setTimeout(close, 3000);
+    const onLoad = () => {
+      pageReady = true;
+      check();
+    };
+    if (document.readyState === "complete") pageReady = true;
+    else window.addEventListener("load", onLoad);
+    return () => {
+      window.clearTimeout(minTimer);
+      window.clearTimeout(maxTimer);
+      window.clearTimeout(removeTimer);
+      window.removeEventListener("load", onLoad);
+    };
+  }, []);
+
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 24);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className={`cr-root ${displayFont.variable} ${bodyFont.variable}${js ? " cr-js" : ""}${gone ? " cr-ready" : ""}`}>
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      {!gone && (
+        <div className={`cr-loader${leaving ? " is-leaving" : ""}`} role="status" aria-live="polite" aria-label="Loading Central Auto">
+          <div className="cr-loader-in">
+            <Logo eager />
+            <div className="cr-loader-bar" aria-hidden="true"><span /></div>
+            <p>Getting your ride ready</p>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+      )}
+      <Nav scrolled={scrolled} />
+      <main>
+        <Hero />
+        <Trust />
+        <Fleet />
+        <Promo />
+        <Rates />
+        <Requirements />
+        <Why />
+        <How />
+        <About />
+        <Testimonials />
+        <TikToks />
+        <PastCustomers />
+        <Faqs />
+        <Contact />
       </main>
+      <Footer />
     </div>
   );
 }
