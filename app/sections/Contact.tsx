@@ -80,7 +80,7 @@ export function Contact() {
     if (pickupDate) lines.push(`*Pickup date:* ${prettyDate(pickupDate)}`);
     if (message) lines.push("", "*Message:*", message);
 
-    const href = `${CONTACT.inquiryWhatsappHref}?text=${encodeURIComponent(lines.join("\n"))}`;
+    const href = `${CONTACT.whatsappHref}?text=${encodeURIComponent(lines.join("\n"))}`;
     const link = document.createElement("a");
     link.href = href;
     link.target = "_blank";
@@ -168,7 +168,7 @@ export function Contact() {
               {waHref ? (
                 <>WhatsApp opened in a new tab with your details filled in. Nothing happened? <a href={waHref} target="_blank" rel="noopener noreferrer">Open WhatsApp</a>.</>
               ) : (
-                <>Your details go straight to our WhatsApp ({CONTACT.inquiryWhatsapp}), so the office can reply right away.</>
+                <>Your details go straight to our WhatsApp ({CONTACT.whatsapp}), so the office can reply right away.</>
               )}
             </p>
           </form>
