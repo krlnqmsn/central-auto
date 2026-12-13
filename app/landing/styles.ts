@@ -722,6 +722,12 @@ export const CSS = `
 .cr-field option{background:#2A2524;color:#fff}
 textarea.cr-field{min-height:128px;resize:vertical}
 .cr-cform .cr-btn:focus-visible{outline-color:#fff}
+.cr-field[aria-invalid="true"]{border-color:var(--cr-red-lite)}
+.cr-field-err{margin-top:6px;font:700 var(--cr-t12)/1.3 var(--cr-body);color:var(--cr-red-lite)}
+.cr-optional{font-weight:400;color:var(--cr-muted-dark)}
+.cr-formnote{font-size:var(--cr-t12);line-height:1.5;color:var(--cr-muted-dark)}
+.cr-formnote a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.cr-formnote a:hover{color:var(--cr-red-lite)}
 .cr-map-wrap{margin-top:var(--cr-s5)}
 .cr-map{position:relative;isolation:isolate;z-index:var(--cr-z-base);height:360px;width:100%;border:1px solid var(--cr-line);border-radius:var(--cr-r-md);box-shadow:var(--cr-sh1);overflow:hidden;background:var(--cr-stage)}
 .cr-map .leaflet-tile-pane{filter:grayscale(.55) sepia(.18) contrast(1.02)}

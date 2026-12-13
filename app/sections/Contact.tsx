@@ -1,10 +1,73 @@
 "use client";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import { Icon } from "../components/icons";
 import { LeafletMap } from "../components/LeafletMap";
 import { Reveal, SectionHeader } from "../components/ui";
 import { CARS, CONTACT, SOCIAL } from "../data";
 import type { Car } from "../data";
 export function Contact() {
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [waHref, setWaHref] = useState<string | null>(null);
+
+  function clearError(name: string) {
+    setWaHref(null);
+    setErrors((prev) => {
+      if (!prev[name]) return prev;
+      const next = { ...prev };
+      delete next[name];
+      return next;
+    });
+  }
+
+  function handleInquiry(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const value = (key: string) => String(data.get(key) ?? "").trim();
+
+    const name = value("name");
+    const email = value("email");
+    const phone = value("phone");
+    const car = value("car");
+    const period = value("period");
+    const message = value("message");
+
+    const found: Record<string, string> = {};
+    if (!name) found.name = "Please enter your full name.";
+    if (phone.replace(/\D/g, "").length < 7) found.phone = "Please enter a phone or mobile number.";
+    if (email && !/^\S+@\S+\.\S+$/.test(email)) found.email = "That email address does not look right.";
+    if (!car) found.car = "Please choose a car, or select “Not sure yet”.";
+
+    setErrors(found);
+    setWaHref(null);
+    const first = Object.keys(found)[0];
+    if (first) {
+      const field = form.elements.namedItem(first);
+      if (field instanceof HTMLElement) field.focus();
+      return;
+    }
+
+    const lines = [
+      "Hi Central Auto! I would like to ask about a car rental.",
+      "",
+      `*Name:* ${name}`,
+      `*Phone:* ${phone}`,
+    ];
+    if (email) lines.push(`*Email:* ${email}`);
+    lines.push(`*Car of interest:* ${car}`);
+    if (period) lines.push(`*Rental period:* ${period}`);
+    if (message) lines.push("", "*Message:*", message);
+
+    const href = `${CONTACT.inquiryWhatsappHref}?text=${encodeURIComponent(lines.join("\n"))}`;
+    const link = document.createElement("a");
+    link.href = href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.click();
+    setWaHref(href);
+  }
+
   return (
     <section id="contact" className="cr-sec cr-band--white" aria-labelledby="cr-contact-h">
       <div className="cr-wrap">
@@ -37,27 +100,47 @@ export function Contact() {
               <a className="cr-social" href={SOCIAL.tiktok} target="_blank" rel="noopener noreferrer" aria-label="Central Auto on TikTok"><Icon name="tiktok" size={20} /></a>
             </div>
           </div>
-          <form className="cr-cform" noValidate aria-label="Rental inquiry form">
+          <form className="cr-cform" noValidate aria-label="Rental inquiry form" onSubmit={handleInquiry} onChange={(e) => { const target = e.target; if ((target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement) && target.name) clearError(target.name); }}>
             <h3>Rental inquiry</h3>
-            <p>No payment is taken here. This form only helps us prepare your quote.</p>
+            <p>No payment is taken here. Fill this in and we will continue the conversation on WhatsApp.</p>
             <div className="cr-fields">
-              <div className="cr-field-wrap"><label htmlFor="cr-name">Full name</label><input id="cr-name" className="cr-field" type="text" name="name" placeholder="Juan Dela Cruz" autoComplete="name" /></div>
-              <div className="cr-field-wrap"><label htmlFor="cr-email">Email</label><input id="cr-email" className="cr-field" type="email" name="email" placeholder="you@example.com" autoComplete="email" /></div>
-              <div className="cr-field-wrap"><label htmlFor="cr-phone">Phone number</label><input id="cr-phone" className="cr-field" type="tel" name="phone" placeholder="+63 9XX XXX XXXX" autoComplete="tel" /></div>
+              <div className="cr-field-wrap">
+                <label htmlFor="cr-name">Full name</label>
+                <input id="cr-name" className="cr-field" type="text" name="name" placeholder="Juan Dela Cruz" autoComplete="name" aria-invalid={errors.name ? true : undefined} aria-describedby={errors.name ? "cr-name-err" : undefined} />
+                {errors.name && <p className="cr-field-err" id="cr-name-err">{errors.name}</p>}
+              </div>
+              <div className="cr-field-wrap">
+                <label htmlFor="cr-email">Email <span className="cr-optional">(optional)</span></label>
+                <input id="cr-email" className="cr-field" type="email" name="email" placeholder="you@example.com" autoComplete="email" aria-invalid={errors.email ? true : undefined} aria-describedby={errors.email ? "cr-email-err" : undefined} />
+                {errors.email && <p className="cr-field-err" id="cr-email-err">{errors.email}</p>}
+              </div>
+              <div className="cr-field-wrap">
+                <label htmlFor="cr-phone">Phone number</label>
+                <input id="cr-phone" className="cr-field" type="tel" name="phone" placeholder="+63 9XX XXX XXXX" autoComplete="tel" aria-invalid={errors.phone ? true : undefined} aria-describedby={errors.phone ? "cr-phone-err" : undefined} />
+                {errors.phone && <p className="cr-field-err" id="cr-phone-err">{errors.phone}</p>}
+              </div>
               <div className="cr-field-wrap">
                 <label htmlFor="cr-car">Car of interest</label>
-                <select id="cr-car" className="cr-field" name="car" defaultValue="">
+                <select id="cr-car" className="cr-field" name="car" defaultValue="" aria-invalid={errors.car ? true : undefined} aria-describedby={errors.car ? "cr-car-err" : undefined}>
                   <option value="" disabled>Select a car</option>
                   {CARS.map((c) => (
                     <option key={c.id} value={c.name}>{c.name} ({c.category})</option>
                   ))}
                   <option value="Not sure yet">Not sure yet</option>
                 </select>
+                {errors.car && <p className="cr-field-err" id="cr-car-err">{errors.car}</p>}
               </div>
               <div className="cr-field-wrap cr-full"><label htmlFor="cr-period">Rental period</label><input id="cr-period" className="cr-field" type="text" name="period" placeholder="7 days, starting Dec 12" /></div>
               <div className="cr-field-wrap cr-full"><label htmlFor="cr-msg">Message</label><textarea id="cr-msg" className="cr-field" name="message" placeholder="Pickup time, with or without a driver, airport delivery, and anything else we should know." /></div>
             </div>
-            <button type="button" className="cr-btn cr-btn--primary cr-btn--block">Send Inquiry <Icon name="arrow" size={18} /></button>
+            <button type="submit" className="cr-btn cr-btn--primary cr-btn--block">Send on WhatsApp <Icon name="whatsapp" size={18} /></button>
+            <p className="cr-formnote" aria-live="polite">
+              {waHref ? (
+                <>WhatsApp opened in a new tab with your details filled in. Nothing happened? <a href={waHref} target="_blank" rel="noopener noreferrer">Open WhatsApp</a>.</>
+              ) : (
+                <>Your details go straight to our WhatsApp ({CONTACT.inquiryWhatsapp}), so the office can reply right away.</>
+              )}
+            </p>
           </form>
         </Reveal>
         <div className="cr-map-wrap"><LeafletMap /></div>

@@ -375,6 +375,9 @@ export const CONTACT = {
   tel: "+639356279748",
   whatsapp: "+63 935 627 9748",
   whatsappHref: "https://wa.me/639356279748",
+  // The inquiry form opens WhatsApp click-to-chat on this number.
+  inquiryWhatsapp: "0945 668 2019",
+  inquiryWhatsappHref: "https://wa.me/639456682019",
   email: "centralautocarrentals@gmail.com",
   hours: "Daily, 8:00 AM to 8:00 PM",
 };
