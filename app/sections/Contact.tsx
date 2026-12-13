@@ -6,6 +6,22 @@ import { LeafletMap } from "../components/LeafletMap";
 import { Reveal, SectionHeader } from "../components/ui";
 import { CARS, CONTACT, SOCIAL } from "../data";
 import type { Car } from "../data";
+
+const MIN_RENTAL_DAYS = 7;
+
+function todayISO() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+function prettyDate(iso: string) {
+  const date = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+}
+
 export function Contact() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [waHref, setWaHref] = useState<string | null>(null);
@@ -30,7 +46,9 @@ export function Contact() {
     const email = value("email");
     const phone = value("phone");
     const car = value("car");
-    const period = value("period");
+    const daysRaw = value("days");
+    const days = Number(daysRaw);
+    const pickupDate = value("pickupDate");
     const message = value("message");
 
     const found: Record<string, string> = {};
@@ -38,6 +56,8 @@ export function Contact() {
     if (phone.replace(/\D/g, "").length < 7) found.phone = "Please enter a phone or mobile number.";
     if (email && !/^\S+@\S+\.\S+$/.test(email)) found.email = "That email address does not look right.";
     if (!car) found.car = "Please choose a car, or select “Not sure yet”.";
+    if (daysRaw && (!Number.isInteger(days) || days < MIN_RENTAL_DAYS)) found.days = `Minimum rental is ${MIN_RENTAL_DAYS} days.`;
+    if (pickupDate && pickupDate < todayISO()) found.pickupDate = "Pickup date cannot be in the past.";
 
     setErrors(found);
     setWaHref(null);
@@ -56,7 +76,8 @@ export function Contact() {
     ];
     if (email) lines.push(`*Email:* ${email}`);
     lines.push(`*Car of interest:* ${car}`);
-    if (period) lines.push(`*Rental period:* ${period}`);
+    if (daysRaw) lines.push(`*Rental days:* ${days}`);
+    if (pickupDate) lines.push(`*Pickup date:* ${prettyDate(pickupDate)}`);
     if (message) lines.push("", "*Message:*", message);
 
     const href = `${CONTACT.inquiryWhatsappHref}?text=${encodeURIComponent(lines.join("\n"))}`;
@@ -130,7 +151,16 @@ export function Contact() {
                 </select>
                 {errors.car && <p className="cr-field-err" id="cr-car-err">{errors.car}</p>}
               </div>
-              <div className="cr-field-wrap cr-full"><label htmlFor="cr-period">Rental period</label><input id="cr-period" className="cr-field" type="text" name="period" placeholder="7 days, starting Dec 12" /></div>
+              <div className="cr-field-wrap">
+                <label htmlFor="cr-days">Rental days <span className="cr-optional">(min {MIN_RENTAL_DAYS})</span></label>
+                <input id="cr-days" className="cr-field" type="number" name="days" inputMode="numeric" min={MIN_RENTAL_DAYS} step={1} placeholder="7" aria-invalid={errors.days ? true : undefined} aria-describedby={errors.days ? "cr-days-err" : undefined} />
+                {errors.days && <p className="cr-field-err" id="cr-days-err">{errors.days}</p>}
+              </div>
+              <div className="cr-field-wrap">
+                <label htmlFor="cr-pickup">Pickup date</label>
+                <input id="cr-pickup" className="cr-field" type="date" name="pickupDate" ref={(el) => { if (el) el.min = todayISO(); }} aria-invalid={errors.pickupDate ? true : undefined} aria-describedby={errors.pickupDate ? "cr-pickup-err" : undefined} />
+                {errors.pickupDate && <p className="cr-field-err" id="cr-pickup-err">{errors.pickupDate}</p>}
+              </div>
               <div className="cr-field-wrap cr-full"><label htmlFor="cr-msg">Message</label><textarea id="cr-msg" className="cr-field" name="message" placeholder="Pickup time, with or without a driver, airport delivery, and anything else we should know." /></div>
             </div>
             <button type="submit" className="cr-btn cr-btn--primary cr-btn--block">Send on WhatsApp <Icon name="whatsapp" size={18} /></button>

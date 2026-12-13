@@ -721,6 +721,7 @@ export const CSS = `
 .cr-field:focus-visible{outline:3px solid #fff;outline-offset:2px;border-color:#fff}
 .cr-field option{background:#2A2524;color:#fff}
 textarea.cr-field{min-height:128px;resize:vertical}
+.cr-field[type="date"]{color-scheme:dark}
 .cr-cform .cr-btn:focus-visible{outline-color:#fff}
 .cr-field[aria-invalid="true"]{border-color:var(--cr-red-lite)}
 .cr-field-err{margin-top:6px;font:700 var(--cr-t12)/1.3 var(--cr-body);color:var(--cr-red-lite)}
