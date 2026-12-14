@@ -523,6 +523,16 @@ export const CSS = `
 .cr-modal-close{width:44px;height:44px;display:grid;place-items:center;flex:none;background:var(--cr-ink);color:#fff;border-radius:var(--cr-r-sm);transition:background-color var(--cr-dur) var(--cr-ease)}
 .cr-modal-close:hover{background:var(--cr-red);color:#fff}
 .cr-modal-img{display:block;width:100%;max-height:70vh;object-fit:contain;background:var(--cr-cream)}
+.cr-modal--success .cr-modal-in{width:min(520px,100%);background:var(--cr-ink)}
+.cr-modal--success .cr-modal-head{border-bottom:1px solid var(--cr-line-dark)}
+.cr-modal--success .cr-modal-head h3{color:var(--cr-on-dark)}
+.cr-modal--success .cr-modal-close{background:var(--cr-ink-2)}
+.cr-modal--success .cr-form-success-ico{box-shadow:0 0 0 8px rgba(163,22,27,.22)}
+.cr-modal--success .cr-modal-body{padding:var(--cr-s5) var(--cr-s4) var(--cr-s4);display:grid;gap:var(--cr-s3);justify-items:center;text-align:center}
+.cr-modal--success .cr-modal-body p{margin:0;color:var(--cr-muted-dark);font:400 var(--cr-t14)/1.6 var(--cr-body);max-width:48ch}
+.cr-modal--success .cr-modal-call{font-size:var(--cr-t12)}
+.cr-modal--success .cr-modal-call a{color:var(--cr-red-lite);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.cr-modal--success .cr-btn{margin-top:var(--cr-s1);width:100%}
 @media (min-width:900px){.cr-req{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--cr-s8)}.cr-req li{grid-template-columns:88px minmax(0,1fr)}.cr-req-n{font-size:3rem}}
 
 /* why choose us */
@@ -732,6 +742,7 @@ textarea.cr-field{min-height:128px;resize:vertical}
 .cr-cform .cr-btn--ghost{color:#fff;box-shadow:inset 0 0 0 2px #8F8581}
 .cr-cform .cr-btn--ghost:hover{background:#fff;color:var(--cr-ink);box-shadow:none}
 .cr-cform .cr-btn--ghost:active{background:var(--cr-red-press);color:#fff;box-shadow:none}
+.cr-btn[disabled]{opacity:.72;cursor:progress}
 .cr-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .cr-form-success{align-content:center;gap:var(--cr-s3)}
 .cr-form-success-ico{width:56px;height:56px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--cr-red);color:#fff;margin-bottom:var(--cr-s1)}

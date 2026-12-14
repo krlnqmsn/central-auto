@@ -20,24 +20,35 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-## Inquiry form (FormBeep)
+## Inquiry form (Gupshup)
 
-The rental inquiry form is mirrored to [FormBeep](https://formbeep.com) by the
-script loaded in `app/page.tsx`. FormBeep sends the WhatsApp notification to the
-office — visitors never leave the site and do not need a WhatsApp account.
+The rental inquiry form on the landing page and the test page at
+`/other/inquiryTesting` (marked `noindex`) both submit to
+`app/api/gupshup/route.ts`. That server route sends the details to the office
+WhatsApp number through [Gupshup](https://docs.gupshup.io/reference/msg).
+Visitors never leave the site and do not need a WhatsApp account.
 
-Setup:
+Add these server-only variables to `.env.local` (see `.env.example`):
 
-- Set `NEXT_PUBLIC_FORMBEEP_API_KEY` in `.env.local` (public by design; restricted
-  to domains you add in the FormBeep dashboard).
-- Add your production domain (and `localhost` for testing) in the FormBeep
-  dashboard.
-- The form fields are detected automatically from their labels. To customize the
-  WhatsApp message format, use FormBeep's "verify form" flow (submits one test
-  entry) from the dashboard.
-- Client-side validation prevents empty/invalid submissions from being mirrored.
-  The hidden honeypot field is marked `data-formbeep-ignore` so FormBeep does
-  not include it.
+```
+GUPSHUP_API_KEY=...
+GUPSHUP_SOURCE=...
+GUPSHUP_APP_NAME=...
+GUPSHUP_RECIPIENT=...
+```
+
+Never prefix these with `NEXT_PUBLIC_`.
+
+Things to know before going live:
+
+- **24-hour session window.** Gupshup's text-message API sends session messages,
+  which can only be delivered within 24 hours of the recipient's last message to
+  the business number. Outside that window, an approved template message is
+  required. Use a template if the landing page must notify the office reliably.
+- Set the four Gupshup variables on the production host; they are not sent to the
+  browser.
+- The endpoint validates input, has a per-IP rate limit and a hidden honeypot
+  field to reduce spam.
 
 ## Learn More
 

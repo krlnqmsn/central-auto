@@ -4,7 +4,6 @@
    Each section lives in its own file under app/sections/. */
 
 import { useEffect, useState } from "react";
-import Script from "next/script";
 import { displayFont, bodyFont } from "./fonts";
 import { CSS } from "./landing/styles";
 import { LOGO } from "./data";
@@ -117,11 +116,6 @@ export default function Page() {
         <Contact />
       </main>
       <Footer />
-      <Script
-        src="https://api.formbeep.com/v1/s/formbeep.js"
-        data-api-key={process.env.NEXT_PUBLIC_FORMBEEP_API_KEY ?? "fbp_M41oCcmTf28AnUcnig74ZEWCiBWE"}
-        strategy="afterInteractive"
-      />
     </div>
   );
 }
