@@ -1,11 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Icon } from "../components/icons";
 import { LeafletMap } from "../components/LeafletMap";
 import { Reveal, SectionHeader } from "../components/ui";
 import { CARS, CONTACT, SOCIAL } from "../data";
-import type { Car } from "../data";
 
 const MIN_RENTAL_DAYS = 7;
 
@@ -16,18 +15,76 @@ function todayISO() {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
-function prettyDate(iso: string) {
-  const date = new Date(`${iso}T00:00:00`);
-  if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+type InquiryValues = {
+  name: string;
+  email: string;
+  phone: string;
+  car: string;
+  daysRaw: string;
+  days: number;
+  pickupDate: string;
+  message: string;
+};
+
+function readInquiry(form: HTMLFormElement): InquiryValues {
+  const data = new FormData(form);
+  const value = (key: string) => String(data.get(key) ?? "").trim();
+  const daysRaw = value("days");
+  return {
+    name: value("name"),
+    email: value("email"),
+    phone: value("phone"),
+    car: value("car"),
+    daysRaw,
+    days: Number(daysRaw),
+    pickupDate: value("pickupDate"),
+    message: value("message"),
+  };
 }
+
+function validateInquiry(values: InquiryValues) {
+  const found: Record<string, string> = {};
+  if (!values.name) found.name = "Please enter your full name.";
+  if (values.phone.replace(/\D/g, "").length < 7) found.phone = "Please enter a phone or mobile number.";
+  if (values.email && !/^\S+@\S+\.\S+$/.test(values.email)) found.email = "That email address does not look right.";
+  if (!values.car) found.car = "Please choose a car, or select “Not sure yet”.";
+  if (values.daysRaw && (!Number.isInteger(values.days) || values.days < MIN_RENTAL_DAYS)) found.days = `Minimum rental is ${MIN_RENTAL_DAYS} days.`;
+  if (values.pickupDate && values.pickupDate < todayISO()) found.pickupDate = "Pickup date cannot be in the past.";
+  return found;
+}
+
+type Status = "idle" | "success";
 
 export function Contact() {
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [waHref, setWaHref] = useState<string | null>(null);
+  const [status, setStatus] = useState<Status>("idle");
+  const [sent, setSent] = useState<{ name: string; phone: string; email: string } | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // The FormBeep script mirrors every submit event it sees. Guard the form in
+  // the capture phase so invalid submissions never reach it.
+  useEffect(() => {
+    const node = formRef.current;
+    if (!node) return;
+
+    function guard(event: Event) {
+      const form = event.currentTarget;
+      if (!(form instanceof HTMLFormElement)) return;
+      const found = validateInquiry(readInquiry(form));
+      if (Object.keys(found).length === 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setErrors(found);
+      const first = Object.keys(found)[0];
+      const field = form.elements.namedItem(first);
+      if (field instanceof HTMLElement) field.focus();
+    }
+
+    node.addEventListener("submit", guard, true);
+    return () => node.removeEventListener("submit", guard, true);
+  }, [status]);
 
   function clearError(name: string) {
-    setWaHref(null);
     setErrors((prev) => {
       if (!prev[name]) return prev;
       const next = { ...prev };
@@ -36,31 +93,20 @@ export function Contact() {
     });
   }
 
+  function resetForm() {
+    setErrors({});
+    setSent(null);
+    setStatus("idle");
+  }
+
   function handleInquiry(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
     const form = e.currentTarget;
-    const data = new FormData(form);
-    const value = (key: string) => String(data.get(key) ?? "").trim();
-
-    const name = value("name");
-    const email = value("email");
-    const phone = value("phone");
-    const car = value("car");
-    const daysRaw = value("days");
-    const days = Number(daysRaw);
-    const pickupDate = value("pickupDate");
-    const message = value("message");
-
-    const found: Record<string, string> = {};
-    if (!name) found.name = "Please enter your full name.";
-    if (phone.replace(/\D/g, "").length < 7) found.phone = "Please enter a phone or mobile number.";
-    if (email && !/^\S+@\S+\.\S+$/.test(email)) found.email = "That email address does not look right.";
-    if (!car) found.car = "Please choose a car, or select “Not sure yet”.";
-    if (daysRaw && (!Number.isInteger(days) || days < MIN_RENTAL_DAYS)) found.days = `Minimum rental is ${MIN_RENTAL_DAYS} days.`;
-    if (pickupDate && pickupDate < todayISO()) found.pickupDate = "Pickup date cannot be in the past.";
+    const values = readInquiry(form);
+    const found = validateInquiry(values);
 
     setErrors(found);
-    setWaHref(null);
     const first = Object.keys(found)[0];
     if (first) {
       const field = form.elements.namedItem(first);
@@ -68,25 +114,9 @@ export function Contact() {
       return;
     }
 
-    const lines = [
-      "Hi Central Auto! I would like to ask about a car rental.",
-      "",
-      `*Name:* ${name}`,
-      `*Phone:* ${phone}`,
-    ];
-    if (email) lines.push(`*Email:* ${email}`);
-    lines.push(`*Car of interest:* ${car}`);
-    if (daysRaw) lines.push(`*Rental days:* ${days}`);
-    if (pickupDate) lines.push(`*Pickup date:* ${prettyDate(pickupDate)}`);
-    if (message) lines.push("", "*Message:*", message);
-
-    const href = `${CONTACT.whatsappHref}?text=${encodeURIComponent(lines.join("\n"))}`;
-    const link = document.createElement("a");
-    link.href = href;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.click();
-    setWaHref(href);
+    // FormBeep's script posts the submission to its API in parallel.
+    setSent({ name: values.name, phone: values.phone, email: values.email });
+    setStatus("success");
   }
 
   return (
@@ -121,9 +151,25 @@ export function Contact() {
               <a className="cr-social" href={SOCIAL.tiktok} target="_blank" rel="noopener noreferrer" aria-label="Central Auto on TikTok"><Icon name="tiktok" size={20} /></a>
             </div>
           </div>
-          <form className="cr-cform" noValidate aria-label="Rental inquiry form" onSubmit={handleInquiry} onChange={(e) => { const target = e.target; if ((target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement) && target.name) clearError(target.name); }}>
+          {status === "success" && sent ? (
+            <div className="cr-cform cr-form-success" role="status" aria-live="polite">
+              <span className="cr-form-success-ico"><Icon name="check" size={26} /></span>
+              <h3>Inquiry sent</h3>
+              <p>
+                Thanks, {sent.name}! Your inquiry is with our team. We will reply to {sent.phone}
+                {sent.email ? ` or ${sent.email}` : ""}, usually within business hours ({CONTACT.hours}).
+              </p>
+              <p className="cr-formnote">Need a faster answer? Call <a href={`tel:${CONTACT.tel}`}>{CONTACT.phone}</a>.</p>
+              <button type="button" className="cr-btn cr-btn--ghost cr-btn--block" onClick={resetForm}>Send another inquiry</button>
+            </div>
+          ) : (
+          <form ref={formRef} className="cr-cform" noValidate aria-label="Rental inquiry form" onSubmit={handleInquiry} onChange={(e) => { const target = e.target; if ((target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement) && target.name) clearError(target.name); }}>
             <h3>Rental inquiry</h3>
-            <p>No payment is taken here. Fill this in and we will continue the conversation on WhatsApp.</p>
+            <p>No payment is taken here. Fill this in and we will reply to your phone or email.</p>
+            <div className="cr-hp" aria-hidden="true">
+              <label htmlFor="cr-website">Website</label>
+              <input id="cr-website" type="text" name="website" tabIndex={-1} autoComplete="off" data-formbeep-ignore />
+            </div>
             <div className="cr-fields">
               <div className="cr-field-wrap">
                 <label htmlFor="cr-name">Full name</label>
@@ -163,15 +209,14 @@ export function Contact() {
               </div>
               <div className="cr-field-wrap cr-full"><label htmlFor="cr-msg">Message</label><textarea id="cr-msg" className="cr-field" name="message" placeholder="Pickup time, with or without a driver, airport delivery, and anything else we should know." /></div>
             </div>
-            <button type="submit" className="cr-btn cr-btn--primary cr-btn--block">Send on WhatsApp <Icon name="whatsapp" size={18} /></button>
-            <p className="cr-formnote" aria-live="polite">
-              {waHref ? (
-                <>WhatsApp opened in a new tab with your details filled in. Nothing happened? <a href={waHref} target="_blank" rel="noopener noreferrer">Open WhatsApp</a>.</>
-              ) : (
-                <>Your details go straight to our WhatsApp ({CONTACT.whatsapp}), so the office can reply right away.</>
-              )}
+            <button type="submit" className="cr-btn cr-btn--primary cr-btn--block">
+              Send inquiry <Icon name="arrow" size={18} />
+            </button>
+            <p className="cr-formnote">
+              We reply to your phone or email, usually within business hours ({CONTACT.hours}).
             </p>
           </form>
+          )}
         </Reveal>
         <div className="cr-map-wrap"><LeafletMap /></div>
       </div>

@@ -729,6 +729,15 @@ textarea.cr-field{min-height:128px;resize:vertical}
 .cr-formnote{font-size:var(--cr-t12);line-height:1.5;color:var(--cr-muted-dark)}
 .cr-formnote a{color:#fff;text-decoration:underline;text-underline-offset:3px}
 .cr-formnote a:hover{color:var(--cr-red-lite)}
+.cr-cform .cr-btn--ghost{color:#fff;box-shadow:inset 0 0 0 2px #8F8581}
+.cr-cform .cr-btn--ghost:hover{background:#fff;color:var(--cr-ink);box-shadow:none}
+.cr-cform .cr-btn--ghost:active{background:var(--cr-red-press);color:#fff;box-shadow:none}
+.cr-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.cr-form-success{align-content:center;gap:var(--cr-s3)}
+.cr-form-success-ico{width:56px;height:56px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--cr-red);color:#fff;margin-bottom:var(--cr-s1)}
+.cr-form-success p{color:var(--cr-muted-dark);font-size:var(--cr-t14);line-height:1.6;max-width:52ch}
+.cr-form-success .cr-formnote{font-size:var(--cr-t12)}
+.cr-form-success .cr-btn{margin-top:var(--cr-s3)}
 .cr-map-wrap{margin-top:var(--cr-s5)}
 .cr-map{position:relative;isolation:isolate;z-index:var(--cr-z-base);height:360px;width:100%;border:1px solid var(--cr-line);border-radius:var(--cr-r-md);box-shadow:var(--cr-sh1);overflow:hidden;background:var(--cr-stage)}
 .cr-map .leaflet-tile-pane{filter:grayscale(.55) sepia(.18) contrast(1.02)}

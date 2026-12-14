@@ -20,6 +20,25 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Inquiry form (FormBeep)
+
+The rental inquiry form is mirrored to [FormBeep](https://formbeep.com) by the
+script loaded in `app/page.tsx`. FormBeep sends the WhatsApp notification to the
+office — visitors never leave the site and do not need a WhatsApp account.
+
+Setup:
+
+- Set `NEXT_PUBLIC_FORMBEEP_API_KEY` in `.env.local` (public by design; restricted
+  to domains you add in the FormBeep dashboard).
+- Add your production domain (and `localhost` for testing) in the FormBeep
+  dashboard.
+- The form fields are detected automatically from their labels. To customize the
+  WhatsApp message format, use FormBeep's "verify form" flow (submits one test
+  entry) from the dashboard.
+- Client-side validation prevents empty/invalid submissions from being mirrored.
+  The hidden honeypot field is marked `data-formbeep-ignore` so FormBeep does
+  not include it.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
