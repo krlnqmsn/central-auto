@@ -7,7 +7,7 @@ export function How() {
     <section id="how" className="cr-sec cr-band--cream" aria-labelledby="cr-how-h">
       <div className="cr-wrap">
         <Reveal>
-          <SectionHeader layout="stacked" num="05" eyebrow="How it works" title={<span id="cr-how-h">From inquiry to <mark className="cr-mark">driving off</mark></span>} intro="Four steps, one office. No online booking, so a real person confirms your rental." />
+          <SectionHeader layout="stacked" num="05" eyebrow="How it works" title={<span id="cr-how-h">How to <mark className="cr-mark">Rent a Car</mark></span>} intro="Four simple steps to get you on the road." />
         </Reveal>
         <div className="cr-steps-wrap" ref={ref}>
           <span className="cr-line-base" aria-hidden="true" />

@@ -94,7 +94,7 @@ export default function Page() {
           <div className="cr-loader-in">
             <Logo eager />
             <div className="cr-loader-bar" aria-hidden="true"><span /></div>
-            <p>Getting your ride ready</p>
+            <p>Getting your ride ready...</p>
           </div>
         </div>
       )}

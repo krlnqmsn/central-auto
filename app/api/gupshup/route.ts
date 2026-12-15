@@ -1,4 +1,4 @@
-const GUPSHUP_ENDPOINT = "https://api.gupshup.io/wa/api/v1/msg";
+﻿const GUPSHUP_ENDPOINT = "https://api.gupshup.io/wa/api/v1/msg";
 const RATE_LIMIT_MAX = 10;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 
@@ -30,6 +30,32 @@ function todayISO() {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
+function formatDate(date: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+  const [y, m, d] = date.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  if (Number.isNaN(dt.getTime())) return date;
+  return dt.toLocaleDateString("en-PH", {
+    weekday: "short",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+function formatTime(time: string) {
+  if (!/^\d{2}:\d{2}$/.test(time)) return time;
+  const [h, m] = time.split(":").map(Number);
+  if (h < 0 || h > 23 || m < 0 || m > 59) return time;
+  const suffix = h >= 12 ? "PM" : "AM";
+  const hour12 = h % 12 === 0 ? 12 : h % 12;
+  return `${hour12}:${String(m).padStart(2, "0")} ${suffix}`;
+}
+
+function formatDateTime(date: string, time: string) {
+  return `${formatDate(date)} at ${formatTime(time)}`;
+}
+
 export async function POST(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for");
   const ip = forwarded?.split(",")[0]?.trim() || "local";
@@ -50,9 +76,12 @@ export async function POST(request: Request) {
   const email = text(payload.email);
   const phone = text(payload.phone);
   const car = text(payload.car);
-  const daysRaw = text(payload.daysRaw);
-  const days = Number(daysRaw);
-  const pickupDate = text(payload.pickupDate);
+  const deliveryDate = text(payload.deliveryDate);
+  const deliveryTime = text(payload.deliveryTime);
+  const deliveryLocation = text(payload.deliveryLocation);
+  const returnDate = text(payload.returnDate);
+  const returnTime = text(payload.returnTime);
+  const returnLocation = text(payload.returnLocation);
   const message = text(payload.message);
   const website = text(payload.website);
 
@@ -63,11 +92,26 @@ export async function POST(request: Request) {
   if (digits(phone).length < 7) return Response.json({ ok: false, error: "Please enter a phone or mobile number." }, { status: 400 });
   if (email && !/^\S+@\S+\.\S+$/.test(email)) return Response.json({ ok: false, error: "That email address does not look right." }, { status: 400 });
   if (!car) return Response.json({ ok: false, error: "Please choose a car, or select Not sure yet." }, { status: 400 });
-  if (daysRaw && (!Number.isInteger(days) || days < 7)) return Response.json({ ok: false, error: "Minimum rental is 7 days." }, { status: 400 });
-  if (pickupDate && !/^\d{4}-\d{2}-\d{2}$/.test(pickupDate)) return Response.json({ ok: false, error: "Pickup date is invalid." }, { status: 400 });
-  if (pickupDate && pickupDate < todayISO()) return Response.json({ ok: false, error: "Pickup date cannot be in the past." }, { status: 400 });
 
-  if (name.length > 120 || email.length > 200 || phone.length > 40 || car.length > 120 || message.length > 4000 || daysRaw.length > 10 || pickupDate.length > 10) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(deliveryDate)) return Response.json({ ok: false, error: "Delivery date is invalid." }, { status: 400 });
+  if (deliveryDate < todayISO()) return Response.json({ ok: false, error: "Delivery date cannot be in the past." }, { status: 400 });
+  if (!/^\d{2}:\d{2}$/.test(deliveryTime)) return Response.json({ ok: false, error: "Delivery time is invalid." }, { status: 400 });
+  if (!deliveryLocation) return Response.json({ ok: false, error: "Please select a delivery location." }, { status: 400 });
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(returnDate)) return Response.json({ ok: false, error: "Return date is invalid." }, { status: 400 });
+  if (returnDate < deliveryDate) return Response.json({ ok: false, error: "Return date cannot be before the delivery date." }, { status: 400 });
+  if (!/^\d{2}:\d{2}$/.test(returnTime)) return Response.json({ ok: false, error: "Return time is invalid." }, { status: 400 });
+  if (!returnLocation) return Response.json({ ok: false, error: "Please select a return location." }, { status: 400 });
+
+  if (
+    name.length > 120 ||
+    email.length > 200 ||
+    phone.length > 40 ||
+    car.length > 120 ||
+    deliveryLocation.length > 200 ||
+    returnLocation.length > 200 ||
+    message.length > 4000
+  ) {
     return Response.json({ ok: false, error: "Some details are too long. Please shorten them and try again." }, { status: 400 });
   }
 
@@ -81,20 +125,46 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: "The inquiry service is not configured." }, { status: 500 });
   }
 
-  const lines = [
-    "New rental inquiry — Central Auto",
+  const messageText = [
+    "🚗 NEW RENTAL INQUIRY",
+    "Central Auto",
+    "",
+    "Hello! You have received a new car rental inquiry through your website. Here are the customer's details:",
+    "",
+    "━━━━━━━━━━━━━━━━",
+    "",
+    "👤 CUSTOMER INFORMATION",
     "",
     `Name: ${name}`,
-    `Phone: ${phone}`,
-    email ? `Email: ${email}` : "",
+    `📞 Phone: ${phone}`,
+    `📧 Email: ${email || "N/A"}`,
+    "",
+    "━━━━━━━━━━━━━━━━",
+    "",
+    "🚘 RENTAL DETAILS",
+    "",
     `Car: ${car}`,
-    daysRaw ? `Rental days: ${daysRaw}` : "",
-    pickupDate ? `Pickup date: ${pickupDate}` : "",
-    message ? `Message: ${message}` : "",
-  ].filter(Boolean);
-
-  // WhatsApp text messages are limited to 4096 characters.
-  const messageText = lines.join("\n").slice(0, 4000);
+    "",
+    `📅 Delivery Date & Time: ${formatDateTime(deliveryDate, deliveryTime)}`,
+    `📍 Delivery Location: ${deliveryLocation}`,
+    "",
+    `📅 Return Date & Time: ${formatDateTime(returnDate, returnTime)}`,
+    `📍 Return Location: ${returnLocation}`,
+    "",
+    "━━━━━━━━━━━━━━━━",
+    "",
+    "💬 CUSTOMER MESSAGE",
+    "",
+    message || "N/A",
+    "",
+    "━━━━━━━━━━━━━━━━",
+    "",
+    "🔔 ACTION REQUIRED",
+    "",
+    "Please review the inquiry and contact the customer to assist with their rental request.",
+    "",
+    "Thank you for choosing Central Auto! 🚘",
+  ].join("\n").slice(0, 4000);
 
   const form = new URLSearchParams();
   form.set("channel", "whatsapp");

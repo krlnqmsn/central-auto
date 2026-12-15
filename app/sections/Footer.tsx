@@ -14,7 +14,7 @@ export function Footer() {
         <div className="cr-foot-grid">
           <div className="cr-foot-left">
             <A id="home" className="cr-plate" label="Central Auto, back to top"><Logo /></A>
-            <p>Self-drive and with-driver car rentals in Malolos, Bulacan. Clean cars, clear rates, and a real person on the phone.</p>
+            <p>Self-drive car rentals in Malolos, Bulacan. Clean cars, clear rates, and a real person on the phone.</p>
             <ul className="cr-clist">
               <li><Icon name="pin" size={20} /><span>{CONTACT.address}</span></li>
               <li><Icon name="whatsapp" size={20} /><a href={CONTACT.whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp {CONTACT.whatsapp}</a></li>
@@ -25,6 +25,7 @@ export function Footer() {
               <a className="cr-social" href={CONTACT.whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Central Auto on WhatsApp"><Icon name="whatsapp" size={20} /></a>
               <a className="cr-social" href={SOCIAL.facebook} target="_blank" rel="noopener noreferrer" aria-label="Central Auto on Facebook"><Icon name="facebook" size={20} /></a>
               <a className="cr-social" href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer" aria-label="Central Auto on Instagram"><Icon name="instagram" size={20} /></a>
+              <a className="cr-social" href={SOCIAL.tiktok} target="_blank" rel="noopener noreferrer" aria-label="Central Auto on TikTok"><Icon name="tiktok" size={20} /></a>
             </div>
           </div>
           <div className="cr-foot-links">

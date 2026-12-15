@@ -53,7 +53,7 @@ export function Requirements() {
     <section id="requirements" className="cr-sec cr-band--dark" aria-labelledby="cr-req-h">
       <div className="cr-wrap">
         <Reveal>
-          <SectionHeader layout="left" num="03" eyebrow="Requirements and terms" title={<span id="cr-req-h">What to bring on <mark className="cr-mark">pickup day</mark></span>} intro="Four things to prepare before you arrive. Tap View example to see what each document should look like. The office will confirm everything again when you inquire." />
+          <SectionHeader layout="left" num="03" eyebrow="Requirements and terms" title={<span id="cr-req-h">Booking Requirements</span>} intro="To proceed with your car rental reservation, please prepare the following documents and travel details for verification. These requirements help ensure a smooth and hassle-free booking experience with CentralAuto Car Rental." />
         </Reveal>
         <ol className="cr-req">
           {REQUIREMENTS.map((r, i) => (

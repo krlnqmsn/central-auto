@@ -7,9 +7,12 @@ export function About() {
       <div className="cr-wrap cr-about">
         <Reveal className="cr-about-text">
           <p className="cr-eyebrow">06 / About us</p>
-          <h2 id="cr-about-h" className="cr-pq">We started with one question: why is renting a car so complicated?</h2>
-          <p>Central Auto began as a small family-run fleet in Malolos, Bulacan, serving neighbors who needed a dependable car for a weekend or a week. Four years on, we are still answering our own phones and still walking around every car with you before the keys change hands.</p>
-          <p>Our commitment is simple: honest rates, a clean and safe car, and help when you need it. If something goes wrong on the road, call us and we will sort it out together.</p>
+          <h2 id="cr-about-h" className="cr-pq">Our Story</h2>
+          <p>CentralAuto started with just two vehicles and a simple vision: to make every journey easier, more comfortable, and worry-free.</p>
+          <p>Over the years, we&apos;ve grown through the trust of our customers, especially OFWs and balikbayans coming home to the Philippines. We understand that every homecoming is special — whether it&apos;s reuniting with family, exploring new destinations, or simply enjoying a well-deserved vacation.</p>
+          <p>From our humble beginnings to the growing fleet we have today, our commitment remains the same: providing reliable vehicles, transparent rates, and a hassle-free rental experience.</p>
+          <p>Because we believe that every great road trip begins with the right vehicle and a team you can count on.</p>
+          <p>Your next road trip starts with our fleet.</p>
         </Reveal>
         <Reveal className="cr-about-side" delay={80}>
           <Photo img={SITE_IMAGES.about} alt="Central Auto logo" ratio="4/3" className="cr-photo--logo" />

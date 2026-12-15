@@ -9,7 +9,7 @@ export function Faqs() {
     <section id="faq" className="cr-sec cr-band--cream" aria-labelledby="cr-faq-h">
       <div className="cr-wrap">
         <Reveal>
-          <SectionHeader layout="left" num="10" eyebrow="Questions" title={<span id="cr-faq-h">Before, during, and <mark className="cr-mark">after</mark> your rental</span>} />
+          <SectionHeader layout="left" num="10" eyebrow="Questions" title={<span id="cr-faq-h"><mark className="cr-mark">FAQs</mark></span>} intro="Find answers to common questions about renting with CentralAuto, from booking requirements to pickup, during your rental, and return." />
         </Reveal>
         {FAQ_GROUPS.map((g, gi) => (
           <div key={g.topic} className="cr-faq-group">

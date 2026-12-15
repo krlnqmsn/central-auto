@@ -36,7 +36,7 @@ export function Hero() {
               <h1 className="cr-hero-brand cr-fade" style={fade(80)}>Central<b>Auto</b></h1>
               <p className="cr-hero-sub cr-fade" style={fade(160)}>Your next road trip <mark className="cr-mark">starts with our fleet.</mark></p>
               <p className="cr-hero-desc cr-fade" style={fade(220)}>
-                Self-drive and with-driver rentals for tourists, families, and business travelers. Insurance included, deposit refunded at return, and a car ready when you arrive.
+                Your destination, your schedule, your drive. Rent with CentralAuto and experience hassle-free self-drive car rentals across Luzon.
               </p>
               <div className="cr-hero-cta cr-fade" style={fade(300)}>
                 <A id="cars" className="cr-btn cr-btn--primary">View Our Cars <Icon name="arrow" size={18} /></A>

@@ -269,17 +269,17 @@ export const REQUIREMENTS: Requirement[] = [
   },
   {
     title: "Additional Primary ID & Passport",
-    text: "Present a second government-issued ID with your photo and current residential address, such as a passport, UMID, PhilHealth ID, or postal ID. The address on this ID should match the address you give us. We verify and securely copy both IDs at the office.",
+    text: "Please provide a second valid government-issued ID or passport. We accept both Philippine and foreign-issued IDs, especially for OFWs and balikbayans. Simply send a clear photo of your ID for verification.",
     example: { label: "Example primary ID and passport", url: "/centralAuto/redPriamryId.jpg" },
   },
   {
-    title: "Latest Proof of Billing",
-    text: "Bring one recent proof of billing — a utility bill, bank statement, or credit card statement issued within the last three months. The name and address on it must match your primary ID. This helps us confirm your residence and complete the rental verification.",
+    title: "Proof of Address",
+    text: "Simply send a clear photo of your proof of address. It can be under your name, a relative's name, or the address where you will be staying or parking the rental vehicle.",
     example: { label: "Example proof of billing", url: "/centralAuto/redProofOfBilling.jpg" },
   },
   {
-    title: "Flight Ticket & Reservation Fee",
-    text: "For airport pickups and out-of-town bookings, send us your flight ticket or itinerary so we can schedule the handover. A reservation fee of ₱500 per day is required to hold the unit and is deductible from your total rental cost when you confirm.",
+    title: "Flight Ticket, Hotel Booking & Reservation Fee",
+    text: "For airport pickups, please provide your flight ticket to verify your arrival and departure details. For hotel stays, kindly send your booking confirmation. A 10% reservation fee based on the total rental amount is required to secure your booking. This amount will be deducted from your total rental balance.",
     example: { label: "Example flight ticket", url: "/centralAuto/reqFlightTicket.jpg" },
   },
 ];
@@ -293,16 +293,16 @@ export const WHY: Item[] = [
 ];
 
 export const STEPS: { title: string; text: string }[] = [
-  { title: "Choose your car", text: "Browse the fleet and pick the car that fits your group, luggage, and route." },
-  { title: "Send us an inquiry", text: "Tell us your dates, pickup time, and whether you want a driver. Use the form below." },
-  { title: "Confirm with the office", text: "We reply with the final rate, requirements, and deposit details for your rental." },
-  { title: "Pick up your car", text: "Bring your license and ID, walk around the car with us, and drive off." },
+  { title: "Choose Your Vehicle", text: "Browse our fleet and select your preferred vehicle." },
+  { title: "Send an Inquiry", text: "Provide your rental dates, location, and travel details." },
+  { title: "Confirm Your Booking", text: "Submit the requirements and pay the 10% reservation fee to secure your booking." },
+  { title: "Vehicle Delivery & Pickup", text: "Receive your vehicle at your confirmed pickup location and enjoy your trip." },
 ];
 
 export const STATS: { to: number; label: string; suffix?: string; decimals?: number }[] = [
   { to: CARS.length, label: "Cars in the fleet" },
   { to: 300, label: "Happy renters", suffix: "+" },
-  { to: 4, label: "Years operating" },
+  { to: 2, label: "Years operating" },
   { to: 4.9, label: "Average rating", decimals: 1 },
 ];
 
@@ -349,20 +349,20 @@ export const TIKTOKS: { id: string; caption: string; video: string; poster: stri
   { id: "7602091613061500178", caption: "7–8 seaters with room for the whole family.", video: "/centralAuto/tiktok/reel-09.mp4", poster: "/centralAuto/tiktok/reel-09.jpg" },
 ];
 
-export const TIKTOK_PROFILE = "https://www.tiktok.com/@centralautocarrental";
+export const TIKTOK_PROFILE = "https://www.tiktok.com/@centralautocarrental_?_r=1&_d=secCgYIASAHKAESPgo8Ei5rrhA9mFgfeRbHJ1j0jK03ZJLMXmIzTamiXN%2FfQ5WYIedpi4rZpAWd2aINadoIUwtMSIEX7TBM4EYxGgA%3D&_svg=1&checksum=4f425444027dc956ac57a1289372fe5e608fc852a579cf0e4d1d1fee5f650ea7&item_author_type=2&reflow_sign_scene=7&rgssign=8.1.a1Z0sYX9zzPYZ5ao2b9VBQ&sec_uid=MS4wLjABAAAASDwAuEDw79Di1lJzry8WlxtSB38NEdEn8LWOYv4oBxPHMHTtahqfaGgeXZO9JX3C&sec_user_id=MS4wLjABAAAAlzi0RQCYEgb1mqx6Mn5Zg8u8r9rCqRSzR6IEBz7Jp3SCl8-AX2QYGuvX-bVNzTTh&share_app_id=1180&share_author_id=7049813965790807067&share_link_id=9856D24B-97F9-48C2-B371-D5AF4B612D0D&share_region=PH&share_scene=1&sharer_language=en&social_share_type=5&source=h5_t&timestamp=1797325623&tt_from=copy&u_code=eeiagh3afede6k&ug_btm=b6880%2Cb5836&user_id=7380908811438212102&utm_campaign=client_share&utm_medium=ios&utm_source=copy";
 
 export interface Faq { q: string; a: string }
 
 export const FAQ_GROUPS: { topic: string; label: string; items: Faq[] }[] = [
   { topic: "Before the rental", label: "Before", items: [
-    { q: "Can tourists rent a car?", a: "Yes. Foreign guests need a passport, their home-country license, and an International Driving Permit. The same payment rules apply." },
+    { q: "Can tourists rent a car?", a: "Yes. Foreign guests need a passport, their home-country license, and an International Driving Permit." },
     { q: "Can I rent a driver?", a: "Our vehicles are available for self-drive rental only." },
     { q: "How much is the reservation fee?", a: "A 10% reservation fee is required to pencil-book and secure your rental period." },
   ] },
   { topic: "During the rental", label: "During", items: [
-    { q: "What if the car breaks down or I have an accident?", a: "Stay safe, then call the office number on your rental sheet. We arrange roadside help or a replacement where possible. Do not authorize repairs without calling us first." },
-    { q: "Can I take the car on a ferry?", a: "Please be advised that our rental units are currently available for travel within Luzon by land only. We do not allow our vehicles to be transported via RORO to other parts of Luzon, Visayas, or Mindanao at this time to ensure we can provide immediate roadside support if needed." },
-    { q: "Is there a mileage limit?", a: "No. Self-drive rentals include unlimited mileage anywhere within Luzon. Destinations requiring sea or ferry crossings are excluded." },
+    { q: "What if the car breaks down or I have an accident?", a: "1. Stay safe and call our office immediately. We'll assist with roadside support or a replacement vehicle if available." },
+    { q: "Can I take the car on a ferry?", a: "No. Our vehicles are only allowed for land travel within Luzon. Ferry and RORO transportation are not permitted." },
+    { q: "Is there a mileage limit?", a: "No. Enjoy unlimited mileage anywhere in Luzon by land." },
   ] },
   { topic: "After the rental", label: "After", items: [
     { q: "What happens if I return the car late?", a: "There is a 1-hour grace period. After that it is PHP 300 per hour for up to 5 hours, then an extra rental day applies. Call us early if your plans change." },
@@ -382,7 +382,7 @@ export const CONTACT = {
 export const SOCIAL = {
   facebook: "https://www.facebook.com/share/1E66nrKd47/",
   instagram: "https://www.instagram.com/cntrlauto?gwpx=MW90MHJlc3VscTRpbg==",
-  tiktok: "https://www.tiktok.com/@centralautocarrental",
+  tiktok: "https://www.tiktok.com/@centralautocarrental_?_r=1&_d=secCgYIASAHKAESPgo8Ei5rrhA9mFgfeRbHJ1j0jK03ZJLMXmIzTamiXN%2FfQ5WYIedpi4rZpAWd2aINadoIUwtMSIEX7TBM4EYxGgA%3D&_svg=1&checksum=4f425444027dc956ac57a1289372fe5e608fc852a579cf0e4d1d1fee5f650ea7&item_author_type=2&reflow_sign_scene=7&rgssign=8.1.a1Z0sYX9zzPYZ5ao2b9VBQ&sec_uid=MS4wLjABAAAASDwAuEDw79Di1lJzry8WlxtSB38NEdEn8LWOYv4oBxPHMHTtahqfaGgeXZO9JX3C&sec_user_id=MS4wLjABAAAAlzi0RQCYEgb1mqx6Mn5Zg8u8r9rCqRSzR6IEBz7Jp3SCl8-AX2QYGuvX-bVNzTTh&share_app_id=1180&share_author_id=7049813965790807067&share_link_id=9856D24B-97F9-48C2-B371-D5AF4B612D0D&share_region=PH&share_scene=1&sharer_language=en&social_share_type=5&source=h5_t&timestamp=1797325623&tt_from=copy&u_code=eeiagh3afede6k&ug_btm=b6880%2Cb5836&user_id=7380908811438212102&utm_campaign=client_share&utm_medium=ios&utm_source=copy",
 };
 
 export const NAV_LINKS: { id: string; label: string }[] = [
@@ -391,6 +391,7 @@ export const NAV_LINKS: { id: string; label: string }[] = [
   { id: "rates", label: "Rates & Requirements" },
   { id: "how", label: "How It Works" },
   { id: "about", label: "About Us" },
+  { id: "testimonials", label: "Reviews" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -398,7 +399,7 @@ export const TRUST: { icon: IconName; title: string; sub: string }[] = [
   { icon: "globe", title: "Trusted by OFWs & Balikbayan", sub: "Booked from abroad, ready at pickup" },
   { icon: "certificate", title: "DTI-Registered", sub: "A legitimate, registered business" },
   { icon: "car", title: "Brand new units", sub: "Fresh cars, serviced and inspected" },
-  { icon: "calendar", title: "Daily/Weekly/Long-Term Rent", sub: "From a single day to a full month" },
+  { icon: "calendar", title: "Weekly/Long-Term Rent", sub: "From a single day to a full month" },
 ];
 
 export const PROMO_RATES: { name: string; seats: string; price: number; regular: number; note?: string }[] = [

@@ -10,7 +10,7 @@ export function Contact() {
     <section id="contact" className="cr-sec cr-band--white" aria-labelledby="cr-contact-h">
       <div className="cr-wrap">
         <Reveal>
-          <SectionHeader layout="left" num="11" eyebrow="Contact and pickup" title={<span id="cr-contact-h">Send an inquiry, <mark className="cr-mark">we will reply</mark></span>} intro="Tell us the car, the dates, and whether you want a driver. The office confirms rates and availability directly with you." />
+          <SectionHeader layout="left" num="11" eyebrow="Contact and pickup" title={<span id="cr-contact-h">Book Your <mark className="cr-mark">Rental</mark></span>} intro="Choose your car, provide your rental dates, and send us an inquiry. Our team will contact you to confirm availability and rates." />
         </Reveal>
         <Reveal className="cr-cpanel">
           <div className="cr-cinfo">

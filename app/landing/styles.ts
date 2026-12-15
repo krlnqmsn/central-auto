@@ -121,7 +121,7 @@ export const CSS = `
 
 /* logo (crop of the square logo file to the wordmark band) */
 .cr-logo{position:relative;display:block;aspect-ratio:12/5;overflow:hidden;isolation:isolate}
-.cr-logo img{position:absolute;left:50%;top:50%;width:118%;max-width:none;height:auto;transform:translate(-50%,-50%);mix-blend-mode:multiply}
+.cr-logo img{position:absolute;left:50%;top:50%;width:104%;max-width:none;height:auto;transform:translate(-50%,-50%);mix-blend-mode:multiply}
 .cr-logo-fallback{display:inline-block;font:900 1.5rem/1 var(--cr-display);color:var(--cr-ink)}
 .cr-logo-fallback b{color:var(--cr-red);font-weight:900}
 
@@ -144,8 +144,9 @@ export const CSS = `
 .cr-bar-in{height:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--cr-s4)}
 .cr-brand{display:block;flex:none;min-height:44px}
 .cr-brand .cr-logo{width:calc(var(--cr-bar-h)*1.9);transition:width var(--cr-dur) var(--cr-ease)}
-.cr-links{display:none}
-.cr-links a{position:relative;display:inline-flex;align-items:center;min-height:44px;font:600 .9375rem/1 var(--cr-body);color:var(--cr-on-light);transition:color var(--cr-dur) var(--cr-ease)}
+.cr-links{display:none;min-width:0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+.cr-links::-webkit-scrollbar{display:none}
+.cr-links a{position:relative;display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;font:600 .9375rem/1 var(--cr-body);color:var(--cr-on-light);transition:color var(--cr-dur) var(--cr-ease)}
 .cr-links a::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:3px;background:var(--cr-red);transform:scaleX(0);transform-origin:left;transition:transform var(--cr-dur) var(--cr-ease)}
 .cr-links a:hover{color:var(--cr-red)}
 .cr-links a:hover::after{transform:scaleX(1)}
@@ -158,13 +159,13 @@ export const CSS = `
 .cr-menu-top .cr-logo{width:130px}
 .cr-menu-close{width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;background:var(--cr-stage);color:var(--cr-ink);border-radius:var(--cr-r-sm)}
 .cr-menu-close:hover{background:var(--cr-ink);color:#fff}
-.cr-menu nav{display:grid}
+.cr-menu nav{display:grid;min-height:0;overflow-y:auto;scrollbar-width:thin}
 .cr-menu nav a{display:flex;align-items:center;min-height:52px;font:800 1.25rem/1 var(--cr-display);color:var(--cr-on-light);border-bottom:1px solid var(--cr-line)}
 .cr-menu nav a:hover{color:var(--cr-red)}
 .cr-scrim{position:fixed;inset:0;z-index:calc(var(--cr-z-menu) - 1);background:rgba(20,18,17,.55)}
 @media (min-width:1024px){
-  .cr-links{display:flex;gap:var(--cr-s4)}
-  .cr-bar-cta{display:inline-flex}
+  .cr-links{display:flex;flex:1;gap:var(--cr-s3)}
+  .cr-bar-cta{display:inline-flex;flex:none}
   .cr-burger{display:none}
 }
 

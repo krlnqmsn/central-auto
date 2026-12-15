@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Icon } from "./icons";
 import { CARS, CONTACT } from "../data";
 
-const MIN_RENTAL_DAYS = 7;
+const LOCATION_OPTIONS = ["NAIA 1", "NAIA 2", "NAIA 3", "Clark Airport", "Others"] as const;
 
 function todayISO() {
   const now = new Date();
@@ -19,9 +19,14 @@ type InquiryValues = {
   email: string;
   phone: string;
   car: string;
-  daysRaw: string;
-  days: number;
-  pickupDate: string;
+  deliveryDate: string;
+  deliveryTime: string;
+  deliveryLocation: string;
+  deliveryLocationOther: string;
+  returnDate: string;
+  returnTime: string;
+  returnLocation: string;
+  returnLocationOther: string;
   message: string;
   website: string;
 };
@@ -29,28 +34,55 @@ type InquiryValues = {
 function readInquiry(form: HTMLFormElement): InquiryValues {
   const data = new FormData(form);
   const value = (key: string) => String(data.get(key) ?? "").trim();
-  const daysRaw = value("days");
   return {
     name: value("name"),
     email: value("email"),
     phone: value("phone"),
     car: value("car"),
-    daysRaw,
-    days: Number(daysRaw),
-    pickupDate: value("pickupDate"),
+    deliveryDate: value("deliveryDate"),
+    deliveryTime: value("deliveryTime"),
+    deliveryLocation: value("deliveryLocation"),
+    deliveryLocationOther: value("deliveryLocationOther"),
+    returnDate: value("returnDate"),
+    returnTime: value("returnTime"),
+    returnLocation: value("returnLocation"),
+    returnLocationOther: value("returnLocationOther"),
     message: value("message"),
     website: value("website"),
   };
 }
 
+function resolveLocation(location: string, other: string) {
+  return location === "Others" ? other : location;
+}
+
 function validateInquiry(values: InquiryValues) {
   const found: Record<string, string> = {};
+  const today = todayISO();
+
   if (!values.name) found.name = "Please enter your full name.";
   if (values.phone.replace(/\D/g, "").length < 7) found.phone = "Please enter a phone or mobile number.";
   if (values.email && !/^\S+@\S+\.\S+$/.test(values.email)) found.email = "That email address does not look right.";
   if (!values.car) found.car = "Please choose a car, or select “Not sure yet”.";
-  if (values.daysRaw && (!Number.isInteger(values.days) || values.days < MIN_RENTAL_DAYS)) found.days = `Minimum rental is ${MIN_RENTAL_DAYS} days.`;
-  if (values.pickupDate && values.pickupDate < todayISO()) found.pickupDate = "Pickup date cannot be in the past.";
+
+  if (!values.deliveryDate) found.deliveryDate = "Please select a delivery date.";
+  else if (values.deliveryDate < today) found.deliveryDate = "Delivery date cannot be in the past.";
+  if (!values.deliveryTime) found.deliveryTime = "Please select a delivery time.";
+
+  if (!values.deliveryLocation) found.deliveryLocation = "Please select a delivery location.";
+  if (values.deliveryLocation === "Others" && !values.deliveryLocationOther) {
+    found.deliveryLocationOther = "Please enter the delivery location.";
+  }
+
+  if (!values.returnDate) found.returnDate = "Please select a return date.";
+  else if (values.deliveryDate && values.returnDate < values.deliveryDate) found.returnDate = "Return date cannot be before the delivery date.";
+  if (!values.returnTime) found.returnTime = "Please select a return time.";
+
+  if (!values.returnLocation) found.returnLocation = "Please select a return location.";
+  if (values.returnLocation === "Others" && !values.returnLocationOther) {
+    found.returnLocationOther = "Please enter the return location.";
+  }
+
   return found;
 }
 
@@ -69,6 +101,8 @@ export function InquiryForm({ submitTo, debug = false }: InquiryFormProps) {
   const [formError, setFormError] = useState("");
   const [sent, setSent] = useState<{ name: string; phone: string; email: string } | null>(null);
   const [modalClosing, setModalClosing] = useState(false);
+  const [deliveryLocation, setDeliveryLocation] = useState("");
+  const [returnLocation, setReturnLocation] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
   const closeTimer = useRef<number | null>(null);
   const lastFocused = useRef<HTMLElement | null>(null);
@@ -83,6 +117,8 @@ export function InquiryForm({ submitTo, debug = false }: InquiryFormProps) {
     setFormError("");
     setSent(null);
     setStatus("idle");
+    setDeliveryLocation("");
+    setReturnLocation("");
     formRef.current?.reset();
     lastFocused.current?.focus();
   }, []);
@@ -141,14 +177,20 @@ export function InquiryForm({ submitTo, debug = false }: InquiryFormProps) {
       return;
     }
 
-    if (debug) console.log("[inquiry] submitting", { submitTo, values });
+    const payload = {
+      ...values,
+      deliveryLocation: resolveLocation(values.deliveryLocation, values.deliveryLocationOther),
+      returnLocation: resolveLocation(values.returnLocation, values.returnLocationOther),
+    };
+
+    if (debug) console.log("[inquiry] submitting", { submitTo, payload });
 
     setStatus("submitting");
     try {
       const response = await fetch(submitTo, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify(payload),
       });
       const result = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
 
@@ -210,17 +252,66 @@ export function InquiryForm({ submitTo, debug = false }: InquiryFormProps) {
           </select>
           {errors.car && <p className="cr-field-err" id="cr-car-err">{errors.car}</p>}
         </div>
+
         <div className="cr-field-wrap">
-          <label htmlFor="cr-days">Rental days <span className="cr-optional">(min {MIN_RENTAL_DAYS})</span></label>
-          <input id="cr-days" className="cr-field" type="number" name="days" inputMode="numeric" min={MIN_RENTAL_DAYS} step={1} placeholder="7" aria-invalid={errors.days ? true : undefined} aria-describedby={errors.days ? "cr-days-err" : undefined} />
-          {errors.days && <p className="cr-field-err" id="cr-days-err">{errors.days}</p>}
+          <label htmlFor="cr-delivery-date">Delivery date</label>
+          <input id="cr-delivery-date" className="cr-field" type="date" name="deliveryDate" ref={(el) => { if (el) el.min = todayISO(); }} aria-invalid={errors.deliveryDate ? true : undefined} aria-describedby={errors.deliveryDate ? "cr-delivery-date-err" : undefined} />
+          {errors.deliveryDate && <p className="cr-field-err" id="cr-delivery-date-err">{errors.deliveryDate}</p>}
         </div>
         <div className="cr-field-wrap">
-          <label htmlFor="cr-pickup">Pickup date</label>
-          <input id="cr-pickup" className="cr-field" type="date" name="pickupDate" ref={(el) => { if (el) el.min = todayISO(); }} aria-invalid={errors.pickupDate ? true : undefined} aria-describedby={errors.pickupDate ? "cr-pickup-err" : undefined} />
-          {errors.pickupDate && <p className="cr-field-err" id="cr-pickup-err">{errors.pickupDate}</p>}
+          <label htmlFor="cr-delivery-time">Delivery time</label>
+          <input id="cr-delivery-time" className="cr-field" type="time" name="deliveryTime" aria-invalid={errors.deliveryTime ? true : undefined} aria-describedby={errors.deliveryTime ? "cr-delivery-time-err" : undefined} />
+          {errors.deliveryTime && <p className="cr-field-err" id="cr-delivery-time-err">{errors.deliveryTime}</p>}
         </div>
-        <div className="cr-field-wrap cr-full"><label htmlFor="cr-msg">Message</label><textarea id="cr-msg" className="cr-field" name="message" placeholder="Pickup time, with or without a driver, airport delivery, and anything else we should know." /></div>
+
+        <div className={`cr-field-wrap${deliveryLocation !== "Others" ? " cr-full" : ""}`}>
+          <label htmlFor="cr-delivery-location">Delivery location</label>
+          <select id="cr-delivery-location" className="cr-field" name="deliveryLocation" value={deliveryLocation} onChange={(e) => { setDeliveryLocation(e.target.value); clearError("deliveryLocation"); if (e.target.value !== "Others") clearError("deliveryLocationOther"); }} aria-invalid={errors.deliveryLocation ? true : undefined} aria-describedby={errors.deliveryLocation ? "cr-delivery-location-err" : undefined}>
+            <option value="" disabled>Select a location</option>
+            {LOCATION_OPTIONS.map((loc) => (
+              <option key={loc} value={loc}>{loc}</option>
+            ))}
+          </select>
+          {errors.deliveryLocation && <p className="cr-field-err" id="cr-delivery-location-err">{errors.deliveryLocation}</p>}
+        </div>
+        {deliveryLocation === "Others" && (
+          <div className="cr-field-wrap">
+            <label htmlFor="cr-delivery-location-other">Specific delivery location</label>
+            <input id="cr-delivery-location-other" className="cr-field" type="text" name="deliveryLocationOther" placeholder="Enter delivery location" aria-invalid={errors.deliveryLocationOther ? true : undefined} aria-describedby={errors.deliveryLocationOther ? "cr-delivery-location-other-err" : undefined} />
+            {errors.deliveryLocationOther && <p className="cr-field-err" id="cr-delivery-location-other-err">{errors.deliveryLocationOther}</p>}
+          </div>
+        )}
+
+        <div className="cr-field-wrap">
+          <label htmlFor="cr-return-date">Return date</label>
+          <input id="cr-return-date" className="cr-field" type="date" name="returnDate" ref={(el) => { if (el) el.min = todayISO(); }} aria-invalid={errors.returnDate ? true : undefined} aria-describedby={errors.returnDate ? "cr-return-date-err" : undefined} />
+          {errors.returnDate && <p className="cr-field-err" id="cr-return-date-err">{errors.returnDate}</p>}
+        </div>
+        <div className="cr-field-wrap">
+          <label htmlFor="cr-return-time">Return time</label>
+          <input id="cr-return-time" className="cr-field" type="time" name="returnTime" aria-invalid={errors.returnTime ? true : undefined} aria-describedby={errors.returnTime ? "cr-return-time-err" : undefined} />
+          {errors.returnTime && <p className="cr-field-err" id="cr-return-time-err">{errors.returnTime}</p>}
+        </div>
+
+        <div className={`cr-field-wrap${returnLocation !== "Others" ? " cr-full" : ""}`}>
+          <label htmlFor="cr-return-location">Return location</label>
+          <select id="cr-return-location" className="cr-field" name="returnLocation" value={returnLocation} onChange={(e) => { setReturnLocation(e.target.value); clearError("returnLocation"); if (e.target.value !== "Others") clearError("returnLocationOther"); }} aria-invalid={errors.returnLocation ? true : undefined} aria-describedby={errors.returnLocation ? "cr-return-location-err" : undefined}>
+            <option value="" disabled>Select a location</option>
+            {LOCATION_OPTIONS.map((loc) => (
+              <option key={loc} value={loc}>{loc}</option>
+            ))}
+          </select>
+          {errors.returnLocation && <p className="cr-field-err" id="cr-return-location-err">{errors.returnLocation}</p>}
+        </div>
+        {returnLocation === "Others" && (
+          <div className="cr-field-wrap">
+            <label htmlFor="cr-return-location-other">Specific return location</label>
+            <input id="cr-return-location-other" className="cr-field" type="text" name="returnLocationOther" placeholder="Enter return location" aria-invalid={errors.returnLocationOther ? true : undefined} aria-describedby={errors.returnLocationOther ? "cr-return-location-other-err" : undefined} />
+            {errors.returnLocationOther && <p className="cr-field-err" id="cr-return-location-other-err">{errors.returnLocationOther}</p>}
+          </div>
+        )}
+
+        <div className="cr-field-wrap cr-full"><label htmlFor="cr-msg">Message</label><textarea id="cr-msg" className="cr-field" name="message" placeholder="With or without a driver, special requests, and anything else we should know." /></div>
       </div>
       {formError && <p className="cr-field-err" role="alert">{formError}</p>}
       <button type="submit" className="cr-btn cr-btn--primary cr-btn--block" disabled={status === "submitting"} aria-busy={status === "submitting"}>
