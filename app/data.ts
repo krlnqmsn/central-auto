@@ -286,10 +286,10 @@ export const REQUIREMENTS: Requirement[] = [
 
 export const WHY: Item[] = [
   { icon: "wrench", title: "Brand new & well-maintained units", text: "Every unit is new or recently refreshed, serviced, and inspected before each handover." },
-  { icon: "key", title: "Fast and easy rental process", text: "Send an inquiry, confirm with the office, and pick up. Paperwork takes about 15 minutes." },
-  { icon: "calendar", title: "Daily, weekly, and monthly rent available", text: "Rent for a day, a week, or a month, with lower rates on longer bookings." },
-  { icon: "pin", title: "Car pick-up and drop-off service to your location", text: "We can bring the car to your home, hotel, or office and collect it when you are done." },
-  { icon: "phone", title: "Customer support", text: "Call or message the office during your rental and get a real person, not a script." },
+  { icon: "key", title: "Easy Booking, Smooth Pickup", text: "Book ahead, verify online, and get on the road with ease." },
+  { icon: "calendar", title: "Weekly & Monthly Rentals", text: "Flexible rental periods with better rates for longer bookings." },
+  { icon: "pin", title: "Convenient Delivery & Return", text: "Airport and hotel delivery and return available. Home service is also available for an additional fee." },
+  { icon: "phone", title: "24/7 Roadside Assistance", text: "Get round-the-clock roadside assistance whenever you need help on the road." },
 ];
 
 export const STEPS: { title: string; text: string }[] = [
