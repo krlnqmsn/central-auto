@@ -32,6 +32,17 @@ export default function AddReviewPage() {
   const dayCount = Number(days);
   const daysValid = Number.isFinite(dayCount) && dayCount >= 7;
 
+  function resetForm() {
+    setName("");
+    setCar(CARS[0]?.name ?? "");
+    setDays("7");
+    setStars(5);
+    setHoverStars(0);
+    setComment("");
+    setStatus("idle");
+    setMessage("");
+  }
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setMessage("");
@@ -152,9 +163,14 @@ export default function AddReviewPage() {
                 <p style={{ color: "var(--cr-muted-light)", fontSize: "1rem", lineHeight: 1.75, maxWidth: 420, margin: "0 auto 28px" }}>
                   Your review has been submitted successfully. We appreciate your feedback and it will help other renters choose with confidence.
                 </p>
-                <Link href="/" className="cr-btn cr-btn--primary">
-                  Back to landing page
-                </Link>
+                <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
+                  <button type="button" className="cr-btn cr-btn--primary" onClick={resetForm}>
+                    Submit another review
+                  </button>
+                  <Link href="/" className="cr-btn cr-btn--ghost">
+                    Back to landing page
+                  </Link>
+                </div>
               </div>
             </div>
           ) : (
@@ -345,16 +361,7 @@ export default function AddReviewPage() {
                   <button
                     type="button"
                     className="cr-btn cr-btn--ghost"
-                    onClick={() => {
-                      setName("");
-                      setCar(CARS[0]?.name ?? "");
-                      setDays("7");
-                      setStars(5);
-                      setHoverStars(0);
-                      setComment("");
-                      setStatus("idle");
-                      setMessage("");
-                    }}
+                    onClick={resetForm}
                     disabled={status === "saving"}
                   >
                     Clear form

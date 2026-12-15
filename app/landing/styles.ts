@@ -164,8 +164,10 @@ export const CSS = `
 .cr-menu nav a:hover{color:var(--cr-red)}
 .cr-scrim{position:fixed;inset:0;z-index:calc(var(--cr-z-menu) - 1);background:rgba(20,18,17,.55)}
 @media (min-width:1024px){
-  .cr-links{display:flex;flex:1;gap:var(--cr-s3)}
-  .cr-bar-cta{display:inline-flex;flex:none}
+  .cr-bar-in{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);justify-content:initial;gap:var(--cr-s4)}
+  .cr-brand{justify-self:start}
+  .cr-links{display:flex;flex:initial;justify-content:center;gap:var(--cr-s3)}
+  .cr-bar-cta{display:inline-flex;justify-self:end;flex:none}
   .cr-burger{display:none}
 }
 
